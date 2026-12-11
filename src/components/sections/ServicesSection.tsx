@@ -2,7 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
-import { GlassButton, GlassCard } from '@/components/liquid-glass'
+import { AdaptiveGlassButton, AdaptiveGlassCard } from '@/components/ui/AdaptiveGlass'
 import { MaskReveal } from '@/components/ui/MotionPrimitives'
 import { useSmoothScroll } from '@/components/ui/SmoothScrollProvider'
 import { servicesConfig } from '@/data/services'
@@ -11,7 +11,7 @@ export function ServicesSection() {
   const { scrollToSection } = useSmoothScroll()
 
   return (
-    <section id="services" className="px-5 py-20 sm:px-8 sm:py-28">
+    <section id="services" className="section-perf scroll-mt-10 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl">
         <MaskReveal>
           <p className="font-mono text-xs tracking-[0.16em] text-neutral-400 uppercase">
@@ -26,7 +26,7 @@ export function ServicesSection() {
         </MaskReveal>
 
         <div className="relative mt-12">
-          {/* Subtle real-DOM light behind cards so clear glass surfaces refract */}
+          {/* Static real-DOM light behind cards so clear glass surfaces refract */}
           <div
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-[min(90vw,54rem)] -translate-x-1/2 -translate-y-1/2"
@@ -37,9 +37,10 @@ export function ServicesSection() {
           />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {servicesConfig.items.map((service, index) => (
-              <MaskReveal key={service.id} delay={index * 0.04} className="h-full">
-                <GlassCard
+            {servicesConfig.items.map((service) => (
+              <MaskReveal key={service.id} className="h-full">
+                <AdaptiveGlassCard
+                  priority={50}
                   tint={0.5}
                   blur={4}
                   className="flex h-full flex-col justify-between rounded-[24px] p-5 sm:p-6"
@@ -64,17 +65,17 @@ export function ServicesSection() {
                   </div>
 
                   <div className="mt-6">
-                    <GlassButton
+                    <AdaptiveGlassButton
+                      enableWebGL={false}
                       material="clear"
                       size="sm"
-                      tint={0.2}
                       icon={<HugeiconsIcon icon={ArrowRight02Icon} />}
                       onClick={() => scrollToSection('contact')}
                     >
                       Inquire
-                    </GlassButton>
+                    </AdaptiveGlassButton>
                   </div>
-                </GlassCard>
+                </AdaptiveGlassCard>
               </MaskReveal>
             ))}
           </div>

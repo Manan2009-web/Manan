@@ -1,8 +1,7 @@
 /**
- * Real-DOM visual backdrop behind all clear-glass surfaces.
- * Uses only real DOM elements with radial/linear gradients and inline SVG
- * (no pseudo-elements or CSS filter blur) so Liquid Glass WebGL2 dom-snapshot
- * captures and refracts every shape cleanly. Strictly monochrome — no blue.
+ * Static real-DOM visual backdrop behind all glass surfaces.
+ * Uses only static radial gradients and an inline SVG grid — no animations,
+ * no CSS filters, no mix-blend-mode, and no box-shadows behind glass.
  */
 export function AmbientBackdrop() {
   return (
@@ -46,7 +45,7 @@ export function AmbientBackdrop() {
         }}
       />
 
-      {/* Subtle architectural hairline grid rendered as real inline SVG */}
+      {/* Static architectural hairline grid rendered as real inline SVG */}
       <svg className="absolute inset-0 h-full w-full opacity-[0.26]" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="apple-glass-grid" width="72" height="72" patternUnits="userSpaceOnUse">
@@ -54,14 +53,6 @@ export function AmbientBackdrop() {
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#apple-glass-grid)" />
-      </svg>
-
-      {/* Subtle film grain texture via inline SVG filter */}
-      <svg className="absolute inset-0 h-full w-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
-        <filter id="studio-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#studio-grain)" />
       </svg>
     </div>
   )

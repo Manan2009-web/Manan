@@ -12,10 +12,8 @@ import {
   NewTwitterIcon,
   WhatsappIcon,
 } from '@hugeicons/core-free-icons'
-import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { GlassButton } from '@/components/liquid-glass'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { AdaptiveGlassButton } from '@/components/ui/AdaptiveGlass'
 import { IconCrossfade, MaskReveal } from '@/components/ui/MotionPrimitives'
 import { profileConfig, type SocialLink } from '@/data/profile'
 
@@ -32,11 +30,13 @@ export function ContactSection() {
     try {
       await navigator.clipboard.writeText(profileConfig.contact.email)
       setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+      const { toast } = await import('@/components/liquid-glass/glass-toast')
       toast.success('Email copied', {
         description: profileConfig.contact.email,
       })
-      window.setTimeout(() => setCopied(false), 2200)
     } catch {
+      const { toast } = await import('@/components/liquid-glass/glass-toast')
       toast.error('Copy failed', {
         description: profileConfig.contact.email,
       })
@@ -44,8 +44,8 @@ export function ContactSection() {
   }
 
   return (
-    <section id="contact" className="relative px-5 py-24 sm:px-8 sm:py-32">
-      {/* Real DOM spotlight behind the contact controls */}
+    <section id="contact" className="section-perf relative scroll-mt-10 px-5 py-24 sm:px-8 sm:py-32">
+      {/* Static real-DOM spotlight behind the contact controls */}
       <div
         aria-hidden
         className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-[min(90vw,54rem)] -translate-x-1/2 -translate-y-1/2"
@@ -68,11 +68,12 @@ export function ContactSection() {
           </p>
         </MaskReveal>
 
-        <MaskReveal delay={0.08}>
+        <MaskReveal>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             {/* One solid primary CTA per view */}
-            <GlassButton
+            <AdaptiveGlassButton
               asChild
+              priority={60}
               material="tinted"
               size="lg"
               className="bg-neutral-100 text-neutral-950 hover:bg-white"
@@ -85,14 +86,14 @@ export function ContactSection() {
               >
                 Start a Project
               </a>
-            </GlassButton>
+            </AdaptiveGlassButton>
 
-            {/* Click-to-copy email with crossfade + confirmation pulse */}
-            <motion.div
-              animate={copied ? { scale: [1, 1.035, 1] } : { scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            {/* Click-to-copy email with transform + opacity crossfade and pulse */}
+            <div
+              className={`transition-transform duration-200 ${copied ? 'scale-[1.03]' : 'scale-100'}`}
             >
-              <GlassButton
+              <AdaptiveGlassButton
+                priority={60}
                 material="clear"
                 size="lg"
                 tint={0.22}
@@ -107,11 +108,12 @@ export function ContactSection() {
                 iconPosition="start"
               >
                 {copied ? 'Copied!' : profileConfig.contact.email}
-              </GlassButton>
-            </motion.div>
+              </AdaptiveGlassButton>
+            </div>
 
-            <GlassButton
+            <AdaptiveGlassButton
               asChild
+              priority={60}
               material="clear"
               size="lg"
               tint={0.22}
@@ -125,10 +127,11 @@ export function ContactSection() {
               >
                 {profileConfig.contact.bookingLabel}
               </a>
-            </GlassButton>
+            </AdaptiveGlassButton>
 
-            <GlassButton
+            <AdaptiveGlassButton
               asChild
+              priority={60}
               material="clear"
               size="lg"
               tint={0.22}
@@ -142,11 +145,11 @@ export function ContactSection() {
               >
                 {profileConfig.contact.whatsappLabel}
               </a>
-            </GlassButton>
+            </AdaptiveGlassButton>
           </div>
         </MaskReveal>
 
-        <MaskReveal delay={0.14}>
+        <MaskReveal>
           <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-white/10 pt-8">
             {profileConfig.socials.map((social: SocialLink) => {
               const Icon = SOCIAL_ICONS[social.label] ?? ArrowUpRight01Icon

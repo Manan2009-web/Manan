@@ -1,50 +1,23 @@
-'use client'
-
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
+/**
+ * Content-first reveal wrapper: visible by default (opacity: 1 in SSR & no-JS).
+ * Progressive scroll reveal uses pure CSS animation-timeline: view() via .scroll-reveal.
+ */
 export function MaskReveal({
   children,
   className = '',
-  delay = 0,
 }: {
   children: ReactNode
   className?: string
   delay?: number
 }) {
-  const reduced = useReducedMotion()
-
-  if (reduced) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.2, delay }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    )
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 14, clipPath: 'inset(0% 0% 100% 0%)' }}
-      whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{
-        duration: 0.36,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  )
+  return <div className={`scroll-reveal ${className}`}>{children}</div>
 }
 
+/**
+ * Lightweight CSS transform + opacity icon crossfade (zero JS runtime overhead).
+ */
 export function IconCrossfade({
   iconKey,
   children,
@@ -54,20 +27,12 @@ export function IconCrossfade({
   children: ReactNode
   className?: string
 }) {
-  const reduced = useReducedMotion()
-
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.span
-        key={iconKey}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, filter: 'blur(4px)' }}
-        animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
-        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, filter: 'blur(4px)' }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className={className}
-      >
-        {children}
-      </motion.span>
-    </AnimatePresence>
+    <span
+      key={iconKey}
+      className={`transition-transform duration-150 ease-out ${className}`}
+    >
+      {children}
+    </span>
   )
 }

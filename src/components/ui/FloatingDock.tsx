@@ -9,7 +9,7 @@ import {
   WorkHistoryIcon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { GlassCard, GlassTabs } from '@/components/liquid-glass'
+import { AdaptiveGlassTabs } from '@/components/ui/AdaptiveGlass'
 import { siteConfig, type SectionId } from '@/data/site'
 import { useSmoothScroll } from './SmoothScrollProvider'
 
@@ -43,50 +43,37 @@ export function FloatingDock() {
 
   useEffect(() => {
     const ids = siteConfig.navItems.map((item) => item.id)
+    const ratios = new Map<SectionId, number>(ids.map((id) => [id, 0]))
 
-    const updateActiveByPosition = () => {
-      if (isScrollSpyLocked()) return
-
-      const scrollY = window.scrollY
-      const viewportHeight = window.innerHeight
-      const docHeight = document.documentElement.scrollHeight
-
-      if (scrollY + viewportHeight >= docHeight - 80) {
-        setActiveSection('contact')
-        return
-      }
-
-      const probe = scrollY + viewportHeight * 0.36
-      let current: SectionId = 'home'
-
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        const top = el.getBoundingClientRect().top + scrollY
-        if (probe >= top) {
-          current = id
-        }
-      }
-
-      setActiveSection(current)
-    }
-
+    // Single IntersectionObserver for scroll-spy: no scroll listener, no layout reads
     const observer = new IntersectionObserver(
       (entries) => {
-        if (isScrollSpyLocked()) return
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible.length > 0) {
-          const id = visible[0].target.id as SectionId
-          if (ids.includes(id)) {
-            setActiveSection(id)
+        for (const entry of entries) {
+          const id = entry.target.id as SectionId
+          if (ratios.has(id)) {
+            ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0)
           }
+        }
+
+        if (isScrollSpyLocked()) return
+
+        let bestId: SectionId | null = null
+        let bestRatio = 0
+        for (const id of ids) {
+          const ratio = ratios.get(id) ?? 0
+          if (ratio > bestRatio) {
+            bestRatio = ratio
+            bestId = id
+          }
+        }
+
+        if (bestId) {
+          setActiveSection(bestId)
         }
       },
       {
-        rootMargin: '-32% 0px -45% 0px',
-        threshold: [0.1, 0.35, 0.6],
+        rootMargin: '-25% 0px -35% 0px',
+        threshold: [0, 0.15, 0.35, 0.6],
       },
     )
 
@@ -95,13 +82,7 @@ export function FloatingDock() {
       if (el) observer.observe(el)
     }
 
-    window.addEventListener('scroll', updateActiveByPosition, { passive: true })
-    updateActiveByPosition()
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', updateActiveByPosition)
-    }
+    return () => observer.disconnect()
   }, [isScrollSpyLocked])
 
   const handleSelect = (next: SectionId) => {
@@ -114,35 +95,21 @@ export function FloatingDock() {
       aria-label="Primary navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto">
-        <GlassCard
-          live
-          blur={0}
-          tint={0.22}
-          optics={{
-            light: 0.75,
-            refraction: 1.25,
-            borderColor: '#ffffff',
-            borderAlpha: 0.55,
-            borderWidth: 1,
-          }}
-          className="rounded-full p-1"
-        >
-          <GlassTabs<SectionId>
-            aria-label="Sections"
-            size="md"
-            value={activeSection}
-            onValueChange={handleSelect}
-            highlightClassName="bg-white/20 dark:bg-white/18"
-            className="bg-transparent! p-0! dark:bg-transparent!"
-            options={siteConfig.navItems.map((item) => ({
-              value: item.id,
-              'aria-label': item.label,
-              icon: <HugeiconsIcon icon={NAV_ICONS[item.id]} />,
-              label: isMobile ? undefined : item.label,
-            }))}
-          />
-        </GlassCard>
+      <div className="pointer-events-auto rounded-full border border-white/25 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150">
+        <AdaptiveGlassTabs<SectionId>
+          aria-label="Sections"
+          priority={100}
+          value={activeSection}
+          onValueChange={handleSelect}
+          highlightClassName="bg-white/20 dark:bg-white/18"
+          className="bg-transparent! p-0! dark:bg-transparent!"
+          options={siteConfig.navItems.map((item) => ({
+            value: item.id,
+            'aria-label': item.label,
+            icon: <HugeiconsIcon icon={NAV_ICONS[item.id]} />,
+            label: isMobile ? undefined : item.label,
+          }))}
+        />
       </div>
     </nav>
   )

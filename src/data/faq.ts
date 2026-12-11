@@ -12,31 +12,31 @@ export const faqConfig = {
       id: 'price',
       question: 'How is pricing structured?',
       answer:
-        '[Placeholder] Projects are quoted as a fixed milestone fee based on scope rather than hourly surprises. Final numbers are locked after a quick discovery call and written scope.',
+        'Fixed milestone fees agreed upfront based on scope — no hourly surprises. [Placeholder: Replace with your starting INR range or minimum project fee.]',
     },
     {
       id: 'timeline',
       question: 'How long does a typical project take?',
       answer:
-        '[Placeholder] Focused landing pages usually ship in about a week, brand websites in 1–2 weeks, and custom web or mobile apps in 3–6 weeks depending on features.',
+        'Landing pages typically ship in 5–7 days, brand websites in 1–2 weeks, and custom web or mobile apps in 3–6 weeks. [Placeholder: Adjust to your current availability.]',
     },
     {
       id: 'process',
       question: 'What does your build process look like?',
       answer:
-        'We align on goals and scope first, move into interactive design or prototype review, build in weekly check-in milestones, and wrap with QA and Vercel deployment.',
+        'We align on goals and deliverables first, review UI direction early, ship in weekly preview builds, and finish with QA and Vercel deployment.',
     },
     {
       id: 'payments',
       question: 'How do payments work?',
       answer:
-        '[Placeholder] Typically split into milestones (for example, 40% kickoff, 30% mid-build review, and 30% on final handoff and launch).',
+        'Split across clear milestones: [Placeholder: e.g. 40% kickoff deposit, 30% mid-build review, and 30% on final handoff and launch] via UPI or bank transfer.',
     },
     {
       id: 'revisions',
       question: 'How are revisions handled?',
       answer:
-        'Each milestone includes focused revision rounds on layout, copy, and interactions so nothing drifts late in the build and launch stays on schedule.',
+        'Each milestone includes focused revision rounds on layout, copy, and interactions so feedback stays tight and launch stays on schedule.',
     },
   ] satisfies FaqItem[],
 } as const
