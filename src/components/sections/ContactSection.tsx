@@ -5,6 +5,7 @@ import {
   ArrowRight02Icon,
   ArrowUpRight01Icon,
   Calendar03Icon,
+  Call02Icon,
   CheckmarkCircle02Icon,
   Copy01Icon,
   GithubIcon,
@@ -109,6 +110,19 @@ export function ContactSection() {
                 {copied ? 'Copied!' : profileConfig.contact.email}
               </GlassButton>
             </motion.div>
+
+            <GlassButton
+              asChild
+              material="clear"
+              size="lg"
+              tint={0.22}
+              icon={<HugeiconsIcon icon={Call02Icon} />}
+              iconPosition="start"
+            >
+              <a href={`tel:${profileConfig.contact.phone}`}>
+                {profileConfig.contact.phone}
+              </a>
+            </GlassButton>
 
             <GlassButton
               asChild

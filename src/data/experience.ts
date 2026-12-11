@@ -15,28 +15,28 @@ export const experienceConfig = {
       id: 'dc-partners',
       role: 'Founder',
       organization: 'D&C Partners',
-      period: 'Present', // [PLACEHOLDER] Adjust start year e.g. '2024 – Present'
+      period: 'Present',
       location: 'Vadodara, India',
       description:
-        'Leading a freelance web and app studio focused on shipping clear, high-craft digital products for founders and businesses.',
+        'Run a freelance studio building websites, web apps and panels for businesses, alongside my partner Atharva Chitale.',
     },
     {
       id: 'techinnovate-mobility',
-      role: 'Software Engineering Intern',
+      role: 'Internship',
       organization: 'Techinnovate Mobility',
-      period: '[Placeholder: Dates]', // [PLACEHOLDER] Replace with exact internship months/year
+      period: '[Placeholder: add dates]',
       location: 'Vadodara, India',
       description:
-        'Contributed to real-world mobility software engineering workflows, shipping production-minded features alongside the core team.',
+        'Worked on a company website and learned professional workflows with industry and faculty mentors. [Placeholder: add dates]',
     },
     {
       id: 'neotech-diploma',
       role: 'Diploma in Computer Engineering',
       organization: 'Neotech Faculty of Diploma Engineering (GTU)',
-      period: '[Placeholder: Cohort Years]', // [PLACEHOLDER] Replace with exact cohort years
+      period: 'Semester 5',
       location: 'Vadodara, India',
       description:
-        'Building a strong foundation in computer engineering fundamentals, software systems, and applied problem solving.',
+        'Currently in Semester 5, studying Python, Java and machine learning fundamentals alongside building real products.',
     },
   ] satisfies ExperienceItem[],
 } as const

@@ -77,14 +77,19 @@ export function HeroSection() {
               </motion.span>
             </AnimatePresence>
           </span>
+          <span> {profileConfig.headlineSuffix}</span>
         </h1>
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
           {profileConfig.audienceLine}
         </p>
 
-        <p className="mt-3 max-w-2xl font-mono text-xs tracking-tight text-neutral-500 sm:text-[13px]">
+        <p className="mt-3 max-w-2xl font-mono text-xs tracking-tight text-neutral-400 sm:text-[13px]">
           {profileConfig.credibilityLine}
+        </p>
+
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-400">
+          {profileConfig.aboutLine}
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">

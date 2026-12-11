@@ -3,13 +3,21 @@ export type TechKey =
   | 'nextjs'
   | 'typescript'
   | 'tailwind'
+  | 'nodejs'
+  | 'express'
+  | 'mongodb'
+  | 'postgresql'
+  | 'prisma'
   | 'python'
   | 'java'
   | 'flutter'
-  | 'nodejs'
+  | 'framermotion'
   | 'figma'
   | 'github'
   | 'vercel'
+  | 'vite'
+  | 'supabase'
+  | 'socketio'
 
 export interface TechItem {
   key: TechKey
@@ -30,11 +38,12 @@ export const profileConfig = {
   location: 'Vadodara, India',
   headlinePrefix: 'I design & build',
   rotatingKeywords: ['Websites', 'Web Apps', 'Mobile Apps', 'Landing Pages'] as const,
+  headlineSuffix: 'for startups and businesses.',
   audienceLine:
-    'Helping founders, startups, and growing teams turn raw ideas into fast, clear digital products through D&C Partners.',
-  // [PLACEHOLDER] Replace with your own verified milestone, shipping cadence, or studio proof line
-  credibilityLine:
-    '[Placeholder: Add your studio credibility note here — e.g. D&C Partners · 4+ shipped builds · direct founder collaboration]',
+    'Founder of D&C Partners, a freelance web and app studio. I lead frontend and product, from first idea to a live product.',
+  credibilityLine: 'Built and launched DwarPal, a campus access platform with 8 user roles.',
+  aboutLine:
+    'Computer Engineering student (GTU, Semester 5) who ships real products. Fast, clean, and built to last.',
   primaryCtaLabel: 'Start a Project',
   secondaryCtaLabel: 'View Work',
   contact: {
@@ -42,20 +51,21 @@ export const profileConfig = {
     subline:
       'Share your scope, timeline, or rough notes. I reply within 24 hours with a clear plan and honest estimate.',
     email: 'dabgarmanan16@gmail.com',
+    phone: '9328563802',
     // [PLACEHOLDER] Replace with your real Cal.com / Calendly link
     bookingUrl: 'https://cal.com/manandabgar-placeholder',
     bookingLabel: 'Book a 15-min Intro Call (Placeholder)',
     // [PLACEHOLDER] Replace 910000000000 with your WhatsApp business number
     whatsappUrl:
-      'https://wa.me/910000000000?text=Hi%20Manan%2C%20I%27d%20like%20to%20discuss%20a%20project.',
+      'https://wa.me/919328563802?text=Hi%20Manan%2C%20I%27d%20like%20to%20discuss%20a%20project.',
     whatsappLabel: 'WhatsApp Studio (Placeholder)',
   },
   socials: [
     {
       label: 'GitHub',
-      href: 'https://github.com/manandabgar-placeholder', // [PLACEHOLDER]
-      handle: 'github.com/manandabgar',
-      isPlaceholder: true,
+      href: 'https://github.com/Manan2009-web',
+      handle: 'github.com/Manan2009-web',
+      isPlaceholder: false,
     },
     {
       label: 'LinkedIn',
@@ -74,11 +84,16 @@ export const profileConfig = {
     { key: 'react', name: 'React' },
     { key: 'nextjs', name: 'Next.js' },
     { key: 'typescript', name: 'TypeScript' },
-    { key: 'tailwind', name: 'Tailwind' },
+    { key: 'tailwind', name: 'Tailwind CSS' },
+    { key: 'nodejs', name: 'Node.js' },
+    { key: 'express', name: 'Express' },
+    { key: 'mongodb', name: 'MongoDB' },
+    { key: 'postgresql', name: 'PostgreSQL' },
+    { key: 'prisma', name: 'Prisma' },
     { key: 'python', name: 'Python' },
     { key: 'java', name: 'Java' },
     { key: 'flutter', name: 'Flutter' },
-    { key: 'nodejs', name: 'Node.js' },
+    { key: 'framermotion', name: 'Framer Motion' },
     { key: 'figma', name: 'Figma' },
     { key: 'github', name: 'GitHub' },
     { key: 'vercel', name: 'Vercel' },

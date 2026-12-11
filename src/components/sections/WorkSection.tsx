@@ -6,9 +6,14 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
+import { toast } from '@/components/liquid-glass/glass-toast'
 import { MaskReveal } from '@/components/ui/MotionPrimitives'
 import { projectsConfig, type ProjectItem } from '@/data/projects'
-import { TechLogo } from '@/lib/tech-logos'
+import { getTechLabel, TechLogo } from '@/lib/tech-logos'
+
+function isExternalUrl(value: string) {
+  return value.startsWith('http://') || value.startsWith('https://')
+}
 
 function ProjectBrowserFrame({
   project,
@@ -17,6 +22,8 @@ function ProjectBrowserFrame({
   project: ProjectItem
   compact?: boolean
 }) {
+  const [imgFailed, setImgFailed] = useState(false)
+
   return (
     <div className="concentric-frame relative overflow-hidden border border-white/10 bg-[#0d0d0f] p-1.5 sm:p-2">
       {/* Browser chrome top bar */}
@@ -32,20 +39,41 @@ function ProjectBrowserFrame({
         <span className="w-8" aria-hidden />
       </div>
 
-      {/* Concentric inner screenshot container */}
+      {/* Concentric inner screenshot slot with dark gradient + grid + project name fallback */}
       <div
-        className={`concentric-screen relative overflow-hidden border border-white/[0.07] bg-[#080809] ${
+        className={`concentric-screen relative overflow-hidden border border-white/[0.07] bg-gradient-to-br from-[#141417] via-[#0c0c0e] to-[#060607] ${
           compact ? 'aspect-[16/10]' : 'aspect-[16/9]'
         }`}
       >
-        <Image
-          src={project.screenshot}
-          alt={`${project.name} preview screenshot`}
-          fill
-          unoptimized
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
         />
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+          <span className="text-sm font-medium tracking-tight text-neutral-300 sm:text-base">
+            {project.name}
+          </span>
+          <span className="mt-1 font-mono text-[11px] text-neutral-500">
+            public/projects/{project.slug}.png
+          </span>
+        </div>
+
+        {!imgFailed ? (
+          <Image
+            src={project.screenshot}
+            alt={`${project.name} preview screenshot`}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 50vw"
+            onError={() => setImgFailed(true)}
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          />
+        ) : null}
       </div>
     </div>
   )
@@ -63,6 +91,12 @@ export function WorkSection() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [selectedProject])
+
+  const handlePlaceholderLink = (label: string, value: string) => {
+    toast.info(`${label} pending`, {
+      description: value,
+    })
+  }
 
   return (
     <section id="work" className="px-5 py-20 sm:px-8 sm:py-28">
@@ -107,16 +141,23 @@ export function WorkSection() {
                       type="button"
                       onClick={() => setSelectedProject(project)}
                       aria-label={`Inspect ${project.name} details`}
-                      className="block w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:rounded-[19px]"
+                      className="block w-full cursor-pointer text-left outline-none focus-visible:rounded-[19px] focus-visible:ring-2 focus-visible:ring-white/60"
                     >
                       <ProjectBrowserFrame project={project} compact />
                     </button>
 
                     <div className="px-3 pt-4 pb-2">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="text-lg font-semibold tracking-tight text-white">
-                          {project.name}
-                        </h3>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg font-semibold tracking-tight text-white">
+                            {project.name}
+                          </h3>
+                          {project.badge ? (
+                            <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-neutral-300">
+                              {project.badge}
+                            </span>
+                          ) : null}
+                        </div>
                         <span className="text-xs font-medium text-neutral-400">
                           {project.role}
                         </span>
@@ -126,6 +167,19 @@ export function WorkSection() {
                         {project.outcome}
                       </p>
 
+                      {project.highlights?.length ? (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {project.highlights.map((item) => (
+                            <span
+                              key={item}
+                              className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-neutral-300"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+
                       <div className="mt-4 flex flex-wrap items-center gap-3 text-neutral-400">
                         {project.tech.map((techKey) => (
                           <span
@@ -133,7 +187,7 @@ export function WorkSection() {
                             className="inline-flex items-center gap-1.5 text-xs"
                           >
                             <TechLogo tech={techKey} className="size-3.5" />
-                            <span className="capitalize">{techKey}</span>
+                            <span>{getTechLabel(techKey)}</span>
                           </span>
                         ))}
                       </div>
@@ -142,38 +196,65 @@ export function WorkSection() {
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 pt-2 pb-2">
                     <div className="flex items-center gap-2">
-                      <GlassButton
-                        asChild
-                        material="clear"
-                        size="sm"
-                        tint={0.2}
-                        icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
-                      >
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {isExternalUrl(project.liveUrl) ? (
+                        <GlassButton
+                          asChild
+                          material="clear"
+                          size="sm"
+                          tint={0.2}
+                          icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
+                        >
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Live
+                          </a>
+                        </GlassButton>
+                      ) : (
+                        <GlassButton
+                          material="clear"
+                          size="sm"
+                          tint={0.2}
+                          title={project.liveUrl}
+                          onClick={() => handlePlaceholderLink(`${project.name} Live URL`, project.liveUrl)}
+                          icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
                         >
                           Live
-                        </a>
-                      </GlassButton>
+                        </GlassButton>
+                      )}
 
-                      <GlassButton
-                        asChild
-                        material="clear"
-                        size="sm"
-                        tint={0.2}
-                        icon={<HugeiconsIcon icon={GithubIcon} />}
-                        iconPosition="start"
-                      >
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {isExternalUrl(project.githubUrl) ? (
+                        <GlassButton
+                          asChild
+                          material="clear"
+                          size="sm"
+                          tint={0.2}
+                          icon={<HugeiconsIcon icon={GithubIcon} />}
+                          iconPosition="start"
+                        >
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            GitHub
+                          </a>
+                        </GlassButton>
+                      ) : (
+                        <GlassButton
+                          material="clear"
+                          size="sm"
+                          tint={0.2}
+                          title={project.githubUrl}
+                          onClick={() => handlePlaceholderLink(`${project.name} GitHub`, project.githubUrl)}
+                          icon={<HugeiconsIcon icon={GithubIcon} />}
+                          iconPosition="start"
                         >
                           GitHub
-                        </a>
-                      </GlassButton>
+                        </GlassButton>
+                      )}
                     </div>
 
                     <button
@@ -198,13 +279,7 @@ export function WorkSection() {
             tint={0.24}
             icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
           >
-            <a
-              href={projectsConfig.seeAllUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {projectsConfig.seeAllLabel}
-            </a>
+            <a href={projectsConfig.seeAllUrl}>{projectsConfig.seeAllLabel}</a>
           </GlassButton>
         </div>
       </div>
@@ -240,12 +315,19 @@ export function WorkSection() {
                 <div className="px-3 pt-5 pb-3 sm:px-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h3
-                        id="expanded-project-title"
-                        className="text-2xl font-semibold tracking-tight text-white"
-                      >
-                        {selectedProject.name}
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3
+                          id="expanded-project-title"
+                          className="text-2xl font-semibold tracking-tight text-white"
+                        >
+                          {selectedProject.name}
+                        </h3>
+                        {selectedProject.badge ? (
+                          <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] text-neutral-300">
+                            {selectedProject.badge}
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="mt-1 text-sm text-neutral-400">
                         {selectedProject.role} · {selectedProject.domain}
                       </p>
@@ -266,6 +348,19 @@ export function WorkSection() {
                     {selectedProject.summary}
                   </p>
 
+                  {selectedProject.highlights?.length ? (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {selectedProject.highlights.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 font-mono text-xs text-neutral-200"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+
                   <div className="mt-5 flex flex-wrap items-center gap-3 text-neutral-300">
                     {selectedProject.tech.map((techKey) => (
                       <span
@@ -273,44 +368,73 @@ export function WorkSection() {
                         className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs"
                       >
                         <TechLogo tech={techKey} className="size-3.5" />
-                        <span className="capitalize">{techKey}</span>
+                        <span>{getTechLabel(techKey)}</span>
                       </span>
                     ))}
                   </div>
 
                   <div className="mt-6 flex flex-wrap items-center gap-2">
-                    <GlassButton
-                      asChild
-                      material="tinted"
-                      size="md"
-                      className="bg-neutral-100 text-neutral-950 hover:bg-white"
-                      icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
-                    >
-                      <a
-                        href={selectedProject.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {isExternalUrl(selectedProject.liveUrl) ? (
+                      <GlassButton
+                        asChild
+                        material="tinted"
+                        size="md"
+                        className="bg-neutral-100 text-neutral-950 hover:bg-white"
+                        icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
+                      >
+                        <a
+                          href={selectedProject.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Open Live Preview
+                        </a>
+                      </GlassButton>
+                    ) : (
+                      <GlassButton
+                        material="tinted"
+                        size="md"
+                        className="bg-neutral-100 text-neutral-950 hover:bg-white"
+                        onClick={() =>
+                          handlePlaceholderLink(`${selectedProject.name} Live URL`, selectedProject.liveUrl)
+                        }
+                        icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}
                       >
                         Open Live Preview
-                      </a>
-                    </GlassButton>
+                      </GlassButton>
+                    )}
 
-                    <GlassButton
-                      asChild
-                      material="clear"
-                      size="md"
-                      tint={0.22}
-                      icon={<HugeiconsIcon icon={GithubIcon} />}
-                      iconPosition="start"
-                    >
-                      <a
-                        href={selectedProject.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {isExternalUrl(selectedProject.githubUrl) ? (
+                      <GlassButton
+                        asChild
+                        material="clear"
+                        size="md"
+                        tint={0.22}
+                        icon={<HugeiconsIcon icon={GithubIcon} />}
+                        iconPosition="start"
+                      >
+                        <a
+                          href={selectedProject.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View Source
+                        </a>
+                      </GlassButton>
+                    ) : (
+                      <GlassButton
+                        material="clear"
+                        size="md"
+                        tint={0.22}
+                        onClick={() =>
+                          handlePlaceholderLink(`${selectedProject.name} GitHub`, selectedProject.githubUrl)
+                        }
+                        icon={<HugeiconsIcon icon={GithubIcon} />}
+                        iconPosition="start"
                       >
                         View Source
-                      </a>
-                    </GlassButton>
+                      </GlassButton>
+                    )}
                   </div>
                 </div>
               </GlassCard>

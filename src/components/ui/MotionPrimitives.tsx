@@ -19,7 +19,7 @@ export function MaskReveal({
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.2, delay }}
         className={className}
       >
@@ -32,7 +32,7 @@ export function MaskReveal({
     <motion.div
       initial={{ opacity: 0, y: 14, clipPath: 'inset(0% 0% 100% 0%)' }}
       whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{
         duration: 0.36,
         delay,
