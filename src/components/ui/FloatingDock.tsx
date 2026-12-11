@@ -9,7 +9,7 @@ import {
   WorkHistoryIcon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { AdaptiveGlassTabs } from '@/components/ui/AdaptiveGlass'
+import { AdaptiveGlassCard, AdaptiveGlassTabs } from '@/components/ui/AdaptiveGlass'
 import { siteConfig, type SectionId } from '@/data/site'
 import { useSmoothScroll } from './SmoothScrollProvider'
 
@@ -45,7 +45,7 @@ export function FloatingDock() {
     const ids = siteConfig.navItems.map((item) => item.id)
     const ratios = new Map<SectionId, number>(ids.map((id) => [id, 0]))
 
-    // Single IntersectionObserver for scroll-spy: no scroll listener, no layout reads
+    // Single IntersectionObserver for scroll-spy: zero scroll listeners, zero layout reads
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -67,13 +67,19 @@ export function FloatingDock() {
           }
         }
 
+        // At bottom of page, prefer Contact if it has any intersection
+        const contactRatio = ratios.get('contact') ?? 0
+        if (contactRatio > 0.15) {
+          bestId = 'contact'
+        }
+
         if (bestId) {
           setActiveSection(bestId)
         }
       },
       {
-        rootMargin: '-25% 0px -35% 0px',
-        threshold: [0, 0.15, 0.35, 0.6],
+        rootMargin: '-18% 0px -24% 0px',
+        threshold: [0, 0.1, 0.25, 0.45],
       },
     )
 
@@ -95,21 +101,37 @@ export function FloatingDock() {
       aria-label="Primary navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto rounded-full border border-white/28 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150">
-        <AdaptiveGlassTabs<SectionId>
-          aria-label="Sections"
+      <div className="pointer-events-auto">
+        <AdaptiveGlassCard
           priority={100}
-          value={activeSection}
-          onValueChange={handleSelect}
-          highlightClassName="bg-white/20 dark:bg-white/18"
-          className="bg-transparent! p-0! dark:bg-transparent!"
-          options={siteConfig.navItems.map((item) => ({
-            value: item.id,
-            'aria-label': item.label,
-            icon: <HugeiconsIcon icon={NAV_ICONS[item.id]} />,
-            label: isMobile ? undefined : item.label,
-          }))}
-        />
+          alwaysInView
+          containLayout={false}
+          blur={0}
+          tint={0.22}
+          optics={{
+            light: 0.75,
+            refraction: 1.25,
+            borderColor: '#ffffff',
+            borderAlpha: 0.55,
+            borderWidth: 1,
+          }}
+          className="rounded-full p-1"
+        >
+          <AdaptiveGlassTabs<SectionId>
+            aria-label="Sections"
+            priority={100}
+            value={activeSection}
+            onValueChange={handleSelect}
+            highlightClassName="bg-white/15 dark:bg-white/14"
+            className="bg-transparent! p-0! dark:bg-transparent!"
+            options={siteConfig.navItems.map((item) => ({
+              value: item.id,
+              'aria-label': item.label,
+              icon: <HugeiconsIcon icon={NAV_ICONS[item.id]} />,
+              label: isMobile ? undefined : item.label,
+            }))}
+          />
+        </AdaptiveGlassCard>
       </div>
     </nav>
   )

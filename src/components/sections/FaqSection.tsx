@@ -1,5 +1,3 @@
-'use client'
-
 import { AdaptiveGlassAccordion } from '@/components/ui/AdaptiveGlass'
 import { MaskReveal } from '@/components/ui/MotionPrimitives'
 import { faqConfig } from '@/data/faq'

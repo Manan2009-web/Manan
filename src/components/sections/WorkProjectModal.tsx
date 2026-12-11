@@ -43,7 +43,13 @@ export default function WorkProjectModal({
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-2xl"
             >
-              <AdaptiveGlassCard enableWebGL={false} className="concentric-card w-full">
+              <AdaptiveGlassCard
+                priority={95}
+                tint={0.72}
+                blur={10}
+                alwaysInView
+                className="concentric-card w-full"
+              >
                 <div className="concentric-frame relative overflow-hidden border border-white/10 bg-[#0d0d0f] p-1.5 sm:p-2">
                   <div className="flex items-center justify-between px-2.5 pt-1 pb-2">
                     <div className="flex items-center gap-1.5" aria-hidden>

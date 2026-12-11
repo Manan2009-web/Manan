@@ -1,12 +1,9 @@
 'use client'
 
-import { LazyMotion, MotionConfig } from 'framer-motion'
 import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react'
 import { GlassBudgetProvider } from '@/lib/glass-budget'
 import type { SectionId } from '@/data/site'
 import { IdleToasterHost } from './AdaptiveGlass'
-
-const loadDomAnimation = () => import('framer-motion').then((mod) => mod.domAnimation)
 
 interface ScrollContextValue {
   scrollToSection: (id: SectionId) => void
@@ -51,15 +48,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   )
 
   return (
-    <LazyMotion features={loadDomAnimation} strict>
-      <MotionConfig reducedMotion="user">
-        <GlassBudgetProvider>
-          <ScrollContext.Provider value={{ scrollToSection, lockScrollSpy, isScrollSpyLocked }}>
-            {children}
-            <IdleToasterHost />
-          </ScrollContext.Provider>
-        </GlassBudgetProvider>
-      </MotionConfig>
-    </LazyMotion>
+    <GlassBudgetProvider>
+      <ScrollContext.Provider value={{ scrollToSection, lockScrollSpy, isScrollSpyLocked }}>
+        {children}
+        <IdleToasterHost />
+      </ScrollContext.Provider>
+    </GlassBudgetProvider>
   )
 }

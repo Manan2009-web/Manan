@@ -1,15 +1,9 @@
-'use client'
-
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
-import { AdaptiveGlassButton, AdaptiveGlassCard } from '@/components/ui/AdaptiveGlass'
+import { ServiceInquireButton } from '@/components/sections/ServiceInquireButton'
+import { AdaptiveGlassCard } from '@/components/ui/AdaptiveGlass'
 import { MaskReveal } from '@/components/ui/MotionPrimitives'
-import { useSmoothScroll } from '@/components/ui/SmoothScrollProvider'
 import { servicesConfig } from '@/data/services'
 
 export function ServicesSection() {
-  const { scrollToSection } = useSmoothScroll()
-
   return (
     <section id="services" className="section-perf scroll-mt-10 px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl">
@@ -40,7 +34,7 @@ export function ServicesSection() {
             {servicesConfig.items.map((service) => (
               <MaskReveal key={service.id} className="h-full">
                 <AdaptiveGlassCard
-                  priority={50}
+                  priority={60}
                   tint={0.5}
                   blur={4}
                   className="flex h-full flex-col justify-between rounded-[24px] p-5 sm:p-6"
@@ -65,15 +59,7 @@ export function ServicesSection() {
                   </div>
 
                   <div className="mt-6">
-                    <AdaptiveGlassButton
-                      enableWebGL={false}
-                      material="clear"
-                      size="sm"
-                      icon={<HugeiconsIcon icon={ArrowRight02Icon} />}
-                      onClick={() => scrollToSection('contact')}
-                    >
-                      Inquire
-                    </AdaptiveGlassButton>
+                    <ServiceInquireButton />
                   </div>
                 </AdaptiveGlassCard>
               </MaskReveal>

@@ -38,7 +38,6 @@ export const DeferredGlassToaster = dynamic(
   { ssr: false },
 )
 
-// Exact geometry matching src/components/liquid-glass/glass-button.tsx
 const BUTTON_SIZES: Record<GlassButtonSize, string> = {
   sm: 'h-8 gap-1.5 px-4 text-[13px] [&_svg]:size-3.5',
   md: 'h-10 gap-2 px-5 text-sm [&_svg]:size-4',
@@ -69,7 +68,7 @@ export function AdaptiveGlassButton({
 }: AdaptiveGlassButtonProps) {
   const id = useId()
   const slotRef = useRef<HTMLSpanElement>(null)
-  const webglActive = useGlassSlot(`btn-${id}`, priority, slotRef, {
+  const { active: webglActive } = useGlassSlot(`btn-${id}`, priority, slotRef, {
     weight: 1,
     alwaysInView: false,
   })
@@ -103,7 +102,7 @@ export function AdaptiveGlassButton({
   const look =
     material === 'tinted'
       ? 'border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
-      : 'border border-white/22 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_16px_rgba(0,0,0,0.28)] backdrop-blur-md hover:bg-white/15'
+      : 'border border-white/25 bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_16px_rgba(0,0,0,0.28)] hover:bg-white/14'
   const baseClasses = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050506] disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${BUTTON_SIZES[size]} ${look}`
 
   const inner = (label: ReactNode) => (
@@ -144,6 +143,7 @@ type AdaptiveGlassCardProps = GlassCardProps & {
   priority?: number
   enableWebGL?: boolean
   alwaysInView?: boolean
+  containLayout?: boolean
 } & HTMLAttributes<HTMLDivElement>
 
 export function AdaptiveGlassCard({
@@ -157,22 +157,23 @@ export function AdaptiveGlassCard({
   priority = 60,
   enableWebGL = true,
   alwaysInView = false,
+  containLayout = true,
   ...rest
 }: AdaptiveGlassCardProps) {
   const id = useId()
   const hostRef = useRef<HTMLDivElement>(null)
-  const webglActive = useGlassSlot(`card-${id}`, priority, hostRef, {
+  const { active: webglActive, blurScale } = useGlassSlot(`card-${id}`, priority, hostRef, {
     weight: 1,
     alwaysInView,
   })
 
   if (enableWebGL && webglActive) {
     return (
-      <div ref={hostRef} className="h-full">
+      <div ref={hostRef} className={`h-full ${containLayout ? 'glass-contain' : ''}`}>
         <DynamicGlassCard
           material={material}
           tint={tint}
-          blur={blur}
+          blur={Math.round(blur * blurScale)}
           live={false}
           optics={optics}
           className={className}
@@ -186,14 +187,14 @@ export function AdaptiveGlassCard({
   }
 
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-[28px]'
-  const cssGlass =
+  const staticGlass =
     material === 'tinted'
       ? ''
-      : 'border border-white/25 bg-[#242428]/58 text-white backdrop-blur-[4px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_36px_rgba(0,0,0,0.28)]'
+      : 'border border-white/28 bg-[#1e1e22]/70 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_rgba(0,0,0,0.3)]'
 
   return (
-    <div ref={hostRef} className="h-full">
-      <div className={`${corners} ${cssGlass} ${className}`} style={style} {...rest}>
+    <div ref={hostRef} className={`h-full ${containLayout ? 'glass-contain' : ''}`}>
+      <div className={`${corners} ${staticGlass} ${className}`} style={style} {...rest}>
         {children}
       </div>
     </div>
@@ -211,7 +212,7 @@ export function AdaptiveGlassTabs<T extends string>({
 }: Omit<GlassTabsProps<T>, 'size' | 'orientation'> & { priority?: number }) {
   const id = useId()
   const hostRef = useRef<HTMLDivElement>(null)
-  const webglActive = useGlassSlot(`tabs-${id}`, priority, hostRef, {
+  const { active: webglActive } = useGlassSlot(`tabs-${id}`, priority, hostRef, {
     weight: 1,
     alwaysInView: true,
   })
@@ -280,12 +281,12 @@ export function AdaptiveGlassAccordion({
 }) {
   const id = useId()
   const hostRef = useRef<HTMLDivElement>(null)
-  const webglActive = useGlassSlot(`accordion-${id}`, priority, hostRef, {
+  const { active: webglActive } = useGlassSlot(`accordion-${id}`, priority, hostRef, {
     weight: Math.min(items.length, 5),
   })
 
   return (
-    <div ref={hostRef}>
+    <div ref={hostRef} className="glass-contain">
       {webglActive ? (
         <DynamicGlassAccordion items={items} defaultOpenId={defaultOpenId} />
       ) : (
@@ -294,7 +295,7 @@ export function AdaptiveGlassAccordion({
             <details
               key={item.id}
               open={item.id === defaultOpenId}
-              className="group rounded-[18px] border border-white/18 bg-black/55 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors open:border-white/25 open:bg-white/[0.06]"
+              className="group rounded-[18px] border border-white/20 bg-[#141417]/82 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-colors open:border-white/28 open:bg-white/[0.06]"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-white outline-none select-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:rounded-[18px] [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
