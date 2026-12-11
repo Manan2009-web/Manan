@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Verbatim third-party Liquid Glass UI kit (must not be modified):
+    "src/components/liquid-glass/**",
   ]),
 ]);
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg-ahar" x1="0" y1="750" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b0b0d"/>
+      <stop offset="0.5" stop-color="#17171a"/>
+      <stop offset="1" stop-color="#101012"/>
+    </linearGradient>
+    <radialGradient id="glow-ahar" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(600 360) scale(500 320)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg-ahar)"/>
+  <rect width="1200" height="750" fill="url(#glow-ahar)"/>
+  <rect x="240" y="96" width="320" height="558" rx="44" fill="#151518" stroke="#ffffff" stroke-opacity="0.18"/>
+  <rect x="268" y="142" width="264" height="150" rx="22" fill="#202025"/>
+  <rect x="292" y="176" width="130" height="16" rx="8" fill="#ffffff" fill-opacity="0.86"/>
+  <rect x="292" y="206" width="180" height="10" rx="5" fill="#ffffff" fill-opacity="0.28"/>
+  <rect x="268" y="314" width="264" height="84" rx="18" fill="#1c1c20" stroke="#ffffff" stroke-opacity="0.09"/>
+  <rect x="268" y="414" width="264" height="84" rx="18" fill="#1c1c20" stroke="#ffffff" stroke-opacity="0.09"/>
+  <rect x="268" y="520" width="264" height="54" rx="27" fill="#ffffff" fill-opacity="0.92"/>
+  <rect x="612" y="156" width="348" height="438" rx="28" fill="#141416" stroke="#ffffff" stroke-opacity="0.12"/>
+  <circle cx="786" cy="316" r="76" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="786" cy="316" r="42" fill="#ffffff" fill-opacity="0.14"/>
+  <circle cx="786" cy="316" r="10" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="664" y="440" width="244" height="14" rx="7" fill="#ffffff" fill-opacity="0.72"/>
+  <rect x="694" y="468" width="184" height="10" rx="5" fill="#ffffff" fill-opacity="0.28"/>
+  <text x="612" y="646" fill="#ffffff" fill-opacity="0.45" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" letter-spacing="0.04em">AHARSETU — PLACEHOLDER</text>
+</svg>

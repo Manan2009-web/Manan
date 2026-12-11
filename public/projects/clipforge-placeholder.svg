@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <linearGradient id="bg-clip" x1="0" y1="0" x2="1200" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f0f11"/>
+      <stop offset="0.5" stop-color="#19191d"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <radialGradient id="glow-clip" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(360 220) rotate(35) scale(540 340)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg-clip)"/>
+  <rect width="1200" height="750" fill="url(#glow-clip)"/>
+  <rect x="110" y="110" width="980" height="530" rx="28" fill="#141417" stroke="#ffffff" stroke-opacity="0.14"/>
+  <rect x="150" y="154" width="600" height="310" rx="18" fill="#09090b" stroke="#ffffff" stroke-opacity="0.12"/>
+  <polygon points="430,275 430,343 490,309" fill="#ffffff" fill-opacity="0.88"/>
+  <rect x="774" y="154" width="276" height="310" rx="18" fill="#1e1e22" stroke="#ffffff" stroke-opacity="0.09"/>
+  <rect x="802" y="188" width="160" height="14" rx="7" fill="#ffffff" fill-opacity="0.78"/>
+  <rect x="802" y="224" width="220" height="44" rx="10" fill="#ffffff" fill-opacity="0.08"/>
+  <rect x="802" y="282" width="220" height="44" rx="10" fill="#ffffff" fill-opacity="0.08"/>
+  <rect x="802" y="340" width="220" height="44" rx="10" fill="#ffffff" fill-opacity="0.08"/>
+  <rect x="150" y="488" width="900" height="112" rx="18" fill="#1b1b1f" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="184" y="528" width="240" height="32" rx="8" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="444" y="528" width="320" height="32" rx="8" fill="#ffffff" fill-opacity="0.72"/>
+  <rect x="784" y="528" width="180" height="32" rx="8" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="150" y="685" fill="#ffffff" fill-opacity="0.45" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500" letter-spacing="0.04em">CLIPFORGE — PLACEHOLDER SCREENSHOT</text>
+</svg>

@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050506;
+  --foreground: #f5f5f7;
 }
 
 @theme inline {
@@ -12,15 +14,71 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #050506;
+  color: #f5f5f7;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #050506;
+  color: #f5f5f7;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* Concentric corner radius helper (Section 4 of manan-design-skill) */
+.concentric-card {
+  --r: 28px;
+  --p: 8px;
+  --b: 1px;
+  border-radius: var(--r);
+  padding: var(--p);
+}
+
+.concentric-inner {
+  border-radius: max(calc(var(--r) - var(--b) - var(--p)), calc(var(--r) / 2));
+}
+
+.concentric-frame {
+  --r: 19px;
+  --p: 8px;
+  --b: 1px;
+  border-radius: var(--r);
+}
+
+.concentric-screen {
+  border-radius: max(calc(var(--r) - var(--b) - var(--p)), calc(var(--r) / 2));
+}
+
+/* Marquee animation — pauses on hover and stops for reduced motion */
+@keyframes tech-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-tech-marquee {
+  animation: tech-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-group:hover .animate-tech-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tech-marquee {
+    animation: none;
+  }
 }

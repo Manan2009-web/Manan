@@ -1,0 +1,86 @@
+export type TechKey =
+  | 'react'
+  | 'nextjs'
+  | 'typescript'
+  | 'tailwind'
+  | 'python'
+  | 'java'
+  | 'flutter'
+  | 'nodejs'
+  | 'figma'
+  | 'github'
+  | 'vercel'
+
+export interface TechItem {
+  key: TechKey
+  name: string
+}
+
+export interface SocialLink {
+  label: string
+  href: string
+  handle: string
+  isPlaceholder?: boolean
+}
+
+export const profileConfig = {
+  name: 'Manan Dabgar',
+  role: 'Founder, D&C Partners',
+  educationBadge: 'Computer Engineering Student',
+  location: 'Vadodara, India',
+  headlinePrefix: 'I design & build',
+  rotatingKeywords: ['Websites', 'Web Apps', 'Mobile Apps', 'Landing Pages'] as const,
+  audienceLine:
+    'Helping founders, startups, and growing teams turn raw ideas into fast, clear digital products through D&C Partners.',
+  // [PLACEHOLDER] Replace with your own verified milestone, shipping cadence, or studio proof line
+  credibilityLine:
+    '[Placeholder: Add your studio credibility note here — e.g. D&C Partners · 4+ shipped builds · direct founder collaboration]',
+  primaryCtaLabel: 'Start a Project',
+  secondaryCtaLabel: 'View Work',
+  contact: {
+    heading: "Have an idea worth building? Let's talk.",
+    subline:
+      'Share your scope, timeline, or rough notes. I reply within 24 hours with a clear plan and honest estimate.',
+    email: 'dabgarmanan16@gmail.com',
+    // [PLACEHOLDER] Replace with your real Cal.com / Calendly link
+    bookingUrl: 'https://cal.com/manandabgar-placeholder',
+    bookingLabel: 'Book a 15-min Intro Call (Placeholder)',
+    // [PLACEHOLDER] Replace 910000000000 with your WhatsApp business number
+    whatsappUrl:
+      'https://wa.me/910000000000?text=Hi%20Manan%2C%20I%27d%20like%20to%20discuss%20a%20project.',
+    whatsappLabel: 'WhatsApp Studio (Placeholder)',
+  },
+  socials: [
+    {
+      label: 'GitHub',
+      href: 'https://github.com/manandabgar-placeholder', // [PLACEHOLDER]
+      handle: 'github.com/manandabgar',
+      isPlaceholder: true,
+    },
+    {
+      label: 'LinkedIn',
+      href: 'https://linkedin.com/in/manandabgar-placeholder', // [PLACEHOLDER]
+      handle: 'linkedin.com/in/manandabgar',
+      isPlaceholder: true,
+    },
+    {
+      label: 'X / Twitter',
+      href: 'https://x.com/manandabgar_placeholder', // [PLACEHOLDER]
+      handle: '@manandabgar',
+      isPlaceholder: true,
+    },
+  ] satisfies SocialLink[],
+  techStack: [
+    { key: 'react', name: 'React' },
+    { key: 'nextjs', name: 'Next.js' },
+    { key: 'typescript', name: 'TypeScript' },
+    { key: 'tailwind', name: 'Tailwind' },
+    { key: 'python', name: 'Python' },
+    { key: 'java', name: 'Java' },
+    { key: 'flutter', name: 'Flutter' },
+    { key: 'nodejs', name: 'Node.js' },
+    { key: 'figma', name: 'Figma' },
+    { key: 'github', name: 'GitHub' },
+    { key: 'vercel', name: 'Vercel' },
+  ] satisfies TechItem[],
+} as const
