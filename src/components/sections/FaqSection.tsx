@@ -1,10 +1,17 @@
-import { AdaptiveGlassAccordion } from '@/components/ui/AdaptiveGlass'
+'use client'
+
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
 import { MaskReveal } from '@/components/ui/MotionPrimitives'
 import { faqConfig } from '@/data/faq'
 
 export function FaqSection() {
   return (
-    <section id="faq" className="section-perf scroll-mt-10 px-5 py-20 sm:px-8 sm:py-28">
+    <section id="faq" className="px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
           <MaskReveal>
@@ -19,9 +26,9 @@ export function FaqSection() {
             </p>
           </MaskReveal>
 
-          <MaskReveal>
+          <MaskReveal delay={0.06}>
             <div className="relative isolate">
-              {/* Static real-DOM radial backdrop behind accordion tiles */}
+              {/* Real DOM radial & ruled backdrop behind accordion tiles so refraction reads clearly */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute -inset-4 -z-10"
@@ -31,11 +38,19 @@ export function FaqSection() {
                 }}
               />
 
-              <AdaptiveGlassAccordion
-                items={faqConfig.items}
-                defaultOpenId={faqConfig.items[0].id}
-                priority={40}
-              />
+              <GlassAccordion
+                variant="tiles"
+                tempo="quick"
+                defaultValue={[faqConfig.items[0].id]}
+                className="w-full max-w-none"
+              >
+                {faqConfig.items.map((item) => (
+                  <GlassAccordionItem key={item.id} value={item.id}>
+                    <GlassAccordionTrigger>{item.question}</GlassAccordionTrigger>
+                    <GlassAccordionContent>{item.answer}</GlassAccordionContent>
+                  </GlassAccordionItem>
+                ))}
+              </GlassAccordion>
             </div>
           </MaskReveal>
         </div>

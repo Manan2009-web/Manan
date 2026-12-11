@@ -9,7 +9,7 @@ import {
   WorkHistoryIcon,
 } from '@hugeicons/core-free-icons'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { AdaptiveGlassCard, AdaptiveGlassTabs } from '@/components/ui/AdaptiveGlass'
+import { GlassCard, GlassTabs } from '@/components/liquid-glass'
 import { siteConfig, type SectionId } from '@/data/site'
 import { useSmoothScroll } from './SmoothScrollProvider'
 
@@ -43,43 +43,50 @@ export function FloatingDock() {
 
   useEffect(() => {
     const ids = siteConfig.navItems.map((item) => item.id)
-    const ratios = new Map<SectionId, number>(ids.map((id) => [id, 0]))
 
-    // Single IntersectionObserver for scroll-spy: zero scroll listeners, zero layout reads
+    const updateActiveByPosition = () => {
+      if (isScrollSpyLocked()) return
+
+      const scrollY = window.scrollY
+      const viewportHeight = window.innerHeight
+      const docHeight = document.documentElement.scrollHeight
+
+      if (scrollY + viewportHeight >= docHeight - 80) {
+        setActiveSection('contact')
+        return
+      }
+
+      const probe = scrollY + viewportHeight * 0.36
+      let current: SectionId = 'home'
+
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        const top = el.getBoundingClientRect().top + scrollY
+        if (probe >= top) {
+          current = id
+        }
+      }
+
+      setActiveSection(current)
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id as SectionId
-          if (ratios.has(id)) {
-            ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0)
-          }
-        }
-
         if (isScrollSpyLocked()) return
-
-        let bestId: SectionId | null = null
-        let bestRatio = 0
-        for (const id of ids) {
-          const ratio = ratios.get(id) ?? 0
-          if (ratio > bestRatio) {
-            bestRatio = ratio
-            bestId = id
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible.length > 0) {
+          const id = visible[0].target.id as SectionId
+          if (ids.includes(id)) {
+            setActiveSection(id)
           }
-        }
-
-        // At bottom of page, prefer Contact if it has any intersection
-        const contactRatio = ratios.get('contact') ?? 0
-        if (contactRatio > 0.15) {
-          bestId = 'contact'
-        }
-
-        if (bestId) {
-          setActiveSection(bestId)
         }
       },
       {
-        rootMargin: '-18% 0px -24% 0px',
-        threshold: [0, 0.1, 0.25, 0.45],
+        rootMargin: '-32% 0px -45% 0px',
+        threshold: [0.1, 0.35, 0.6],
       },
     )
 
@@ -88,7 +95,13 @@ export function FloatingDock() {
       if (el) observer.observe(el)
     }
 
-    return () => observer.disconnect()
+    window.addEventListener('scroll', updateActiveByPosition, { passive: true })
+    updateActiveByPosition()
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', updateActiveByPosition)
+    }
   }, [isScrollSpyLocked])
 
   const handleSelect = (next: SectionId) => {
@@ -102,10 +115,8 @@ export function FloatingDock() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div className="pointer-events-auto">
-        <AdaptiveGlassCard
-          priority={100}
-          alwaysInView
-          containLayout={false}
+        <GlassCard
+          live
           blur={0}
           tint={0.22}
           optics={{
@@ -117,12 +128,12 @@ export function FloatingDock() {
           }}
           className="rounded-full p-1"
         >
-          <AdaptiveGlassTabs<SectionId>
+          <GlassTabs<SectionId>
             aria-label="Sections"
-            priority={100}
+            size="md"
             value={activeSection}
             onValueChange={handleSelect}
-            highlightClassName="bg-white/15 dark:bg-white/14"
+            highlightClassName="bg-white/20 dark:bg-white/18"
             className="bg-transparent! p-0! dark:bg-transparent!"
             options={siteConfig.navItems.map((item) => ({
               value: item.id,
@@ -131,7 +142,7 @@ export function FloatingDock() {
               label: isMobile ? undefined : item.label,
             }))}
           />
-        </AdaptiveGlassCard>
+        </GlassCard>
       </div>
     </nav>
   )

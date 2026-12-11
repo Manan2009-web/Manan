@@ -1,9 +1,11 @@
 'use client'
 
-import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react'
-import { GlassBudgetProvider } from '@/lib/glass-budget'
+import Lenis from 'lenis'
+import { MotionConfig } from 'framer-motion'
+import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react'
+import { setGlassTempo } from '@/components/liquid-glass'
+import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import type { SectionId } from '@/data/site'
-import { IdleToasterHost } from './AdaptiveGlass'
 
 interface ScrollContextValue {
   scrollToSection: (id: SectionId) => void
@@ -22,9 +24,40 @@ export function useSmoothScroll() {
 }
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const lenisRef = useRef<Lenis | null>(null)
   const spyLockUntilRef = useRef(0)
 
-  const lockScrollSpy = useCallback((durationMs = 750) => {
+  useEffect(() => {
+    setGlassTempo('quick')
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.2,
+    })
+
+    lenisRef.current = lenis
+    let rafId = 0
+
+    const raf = (time: number) => {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(raf)
+    }
+
+    rafId = requestAnimationFrame(raf)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [])
+
+  const lockScrollSpy = useCallback((durationMs = 950) => {
     spyLockUntilRef.current = performance.now() + durationMs
   }, [])
 
@@ -37,22 +70,27 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       const target = document.getElementById(id)
       if (!target) return
 
-      lockScrollSpy(750)
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({
-        behavior: reduced ? 'auto' : 'smooth',
-        block: 'start',
-      })
+      lockScrollSpy(950)
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, {
+          offset: id === 'home' ? 0 : -36,
+          duration: 0.9,
+        })
+      } else {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+      }
     },
     [lockScrollSpy],
   )
 
   return (
-    <GlassBudgetProvider>
+    <MotionConfig reducedMotion="user">
       <ScrollContext.Provider value={{ scrollToSection, lockScrollSpy, isScrollSpyLocked }}>
         {children}
-        <IdleToasterHost />
+        <GlassToaster side="top" align="end" aria-label="Status notifications" />
       </ScrollContext.Provider>
-    </GlassBudgetProvider>
+    </MotionConfig>
   )
 }

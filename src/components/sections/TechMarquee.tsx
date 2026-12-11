@@ -1,40 +1,17 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
 import { profileConfig } from '@/data/profile'
 import { TechLogo } from '@/lib/tech-logos'
 
 export function TechMarquee() {
   const items = profileConfig.techStack
-  const sectionRef = useRef<HTMLElement>(null)
-  const [inSafeBand, setInSafeBand] = useState(true)
-
-  // Freeze marquee animation when offscreen or passing behind the fixed bottom dock
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (entry) setInSafeBand(entry.isIntersecting)
-      },
-      { rootMargin: '0px 0px -96px 0px', threshold: 0.05 },
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <section
-      ref={sectionRef}
       aria-label="Technology stack"
       className="border-y border-white/[0.08] bg-white/[0.015] py-7"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div
-          className={`marquee-group relative overflow-hidden ${inSafeBand ? '' : 'marquee-paused'}`}
+          className="marquee-group relative overflow-hidden"
           style={{
             maskImage:
               'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
