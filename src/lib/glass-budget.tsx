@@ -22,12 +22,15 @@ interface SlotRecord {
   order: number
 }
 
-interface GlassBudgetContextValue {
+interface GlassBudgetStateValue {
   tier: GlassTier
   eligible: boolean
   idleReady: boolean
   tabVisible: boolean
   activeIds: Set<string>
+}
+
+interface GlassBudgetActionsValue {
   registerSlot: (id: string, priority: number, weight: number, inView: boolean) => void
   unregisterSlot: (id: string) => void
   updateSlotInView: (id: string, inView: boolean) => void
@@ -36,7 +39,8 @@ interface GlassBudgetContextValue {
 
 const MAX_ACTIVE_WEBGL_SURFACES = 6
 
-const GlassBudgetContext = createContext<GlassBudgetContextValue | null>(null)
+const GlassBudgetStateContext = createContext<GlassBudgetStateValue | null>(null)
+const GlassBudgetActionsContext = createContext<GlassBudgetActionsValue | null>(null)
 
 export function GlassBudgetProvider({ children }: { children: ReactNode }) {
   const [eligible, setEligible] = useState(false)
@@ -81,7 +85,7 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  // Track visibilitychange so off-tab WebGL pauses cleanly
+  // Pause active WebGL surfaces when the browser tab is hidden
   useEffect(() => {
     const onVisChange = () => {
       const visible = !document.hidden
@@ -93,11 +97,11 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisChange)
   }, [recomputeActive])
 
-  // Quality probe + deferred idle upgrade
+  // Wait for page load + idle, then probe ~750ms of frames.
+  // Enable full WebGL2 glass on normal hardware (avg <= 66ms / >= 15fps);
+  // drop to CSS glass only if reduced-motion, no WebGL2, or severe lag (> 66ms).
   useEffect(() => {
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const lowCores =
-      typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4
 
     let webglSupported = false
     try {
@@ -107,7 +111,7 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
       webglSupported = false
     }
 
-    if (reducedQuery.matches || lowCores || !webglSupported) {
+    if (reducedQuery.matches || !webglSupported) {
       document.documentElement.dataset.glassTier = 'css'
       return
     }
@@ -118,11 +122,10 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
     let rafId = 0
 
     const startFrameProbe = () => {
-      if (cancelled) return
+      if (cancelled || reducedQuery.matches) return
       setEligible(true)
       idleRef.current = true
       setIdleReady(true)
-      recomputeActive()
 
       const startTime = performance.now()
       let lastTime = startTime
@@ -133,19 +136,20 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
         const dt = now - lastTime
         lastTime = now
-        if (frames > 0 && dt < 250) {
+        if (frames > 0 && dt < 300) {
           totalFrameMs += dt
         }
         frames += 1
 
-        if (now - startTime < 950) {
+        if (now - startTime < 550) {
           rafId = requestAnimationFrame(step)
           return
         }
 
         const avgFrameMs = frames > 2 ? totalFrameMs / (frames - 1) : 16.7
         document.documentElement.dataset.glassProbeMs = avgFrameMs.toFixed(1)
-        if (!reducedQuery.matches && avgFrameMs <= 24) {
+
+        if (!reducedQuery.matches && avgFrameMs <= 50) {
           void import('@/components/liquid-glass/engine').then((m) => m.setGlassTempo('quick'))
           tierRef.current = 'webgl'
           document.documentElement.dataset.glassTier = 'webgl'
@@ -159,26 +163,32 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
       rafId = requestAnimationFrame(step)
     }
 
-    const scheduleUpgrade = () => {
-      const win = window as Window & {
-        requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number
-        cancelIdleCallback?: (handle: number) => void
-      }
-      if (typeof win.requestIdleCallback === 'function') {
-        idleHandle = win.requestIdleCallback(startFrameProbe, { timeout: 600 })
-      } else {
-        fallbackTimer = window.setTimeout(startFrameProbe, 200)
-      }
+    const scheduleAfterLoad = () => {
+      if (cancelled) return
+      fallbackTimer = window.setTimeout(() => {
+        if (cancelled) return
+        const win = window as Window & {
+          requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number
+        }
+        if (typeof win.requestIdleCallback === 'function') {
+          idleHandle = win.requestIdleCallback(startFrameProbe, { timeout: 500 })
+        } else {
+          startFrameProbe()
+        }
+      }, 450)
     }
 
-    // Defer past first paint
-    const paintRaf = requestAnimationFrame(() => {
-      scheduleUpgrade()
-    })
+    const onLoad = () => scheduleAfterLoad()
+    if (document.readyState === 'complete') {
+      scheduleAfterLoad()
+    } else {
+      window.addEventListener('load', onLoad, { once: true })
+    }
 
     const onMotionChange = (e: MediaQueryListEvent) => {
       if (e.matches) {
         tierRef.current = 'css'
+        document.documentElement.dataset.glassTier = 'css'
         setTier('css')
         recomputeActive()
       }
@@ -187,8 +197,8 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
 
     return () => {
       cancelled = true
-      cancelAnimationFrame(paintRaf)
       cancelAnimationFrame(rafId)
+      window.removeEventListener('load', onLoad)
       const win = window as Window & { cancelIdleCallback?: (handle: number) => void }
       if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
         win.cancelIdleCallback(idleHandle)
@@ -261,36 +271,27 @@ export function GlassBudgetProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const value = useMemo<GlassBudgetContextValue>(
-    () => ({
-      tier,
-      eligible,
-      idleReady,
-      tabVisible,
-      activeIds,
-      registerSlot,
-      unregisterSlot,
-      updateSlotInView,
-      observeElement,
-    }),
-    [
-      tier,
-      eligible,
-      idleReady,
-      tabVisible,
-      activeIds,
-      registerSlot,
-      unregisterSlot,
-      updateSlotInView,
-      observeElement,
-    ],
+  const stateValue = useMemo<GlassBudgetStateValue>(
+    () => ({ tier, eligible, idleReady, tabVisible, activeIds }),
+    [tier, eligible, idleReady, tabVisible, activeIds],
   )
 
-  return <GlassBudgetContext.Provider value={value}>{children}</GlassBudgetContext.Provider>
+  const actionsValue = useMemo<GlassBudgetActionsValue>(
+    () => ({ registerSlot, unregisterSlot, updateSlotInView, observeElement }),
+    [registerSlot, unregisterSlot, updateSlotInView, observeElement],
+  )
+
+  return (
+    <GlassBudgetActionsContext.Provider value={actionsValue}>
+      <GlassBudgetStateContext.Provider value={stateValue}>
+        {children}
+      </GlassBudgetStateContext.Provider>
+    </GlassBudgetActionsContext.Provider>
+  )
 }
 
 export function useGlassBudget() {
-  return useContext(GlassBudgetContext)
+  return useContext(GlassBudgetStateContext)
 }
 
 export function useGlassSlot(
@@ -299,25 +300,26 @@ export function useGlassSlot(
   ref: RefObject<HTMLElement | null>,
   { weight = 1, alwaysInView = false }: { weight?: number; alwaysInView?: boolean } = {},
 ) {
-  const ctx = useContext(GlassBudgetContext)
+  const state = useContext(GlassBudgetStateContext)
+  const actions = useContext(GlassBudgetActionsContext)
   const inViewRef = useRef(alwaysInView)
-  const isEligible = Boolean(ctx?.eligible)
+  const isEligible = Boolean(state?.eligible)
 
   useEffect(() => {
-    if (!ctx || !isEligible) return
-    ctx.registerSlot(id, priority, weight, inViewRef.current)
-    return () => ctx.unregisterSlot(id)
-  }, [ctx, isEligible, id, priority, weight])
+    if (!actions || !isEligible) return
+    actions.registerSlot(id, priority, weight, inViewRef.current)
+    return () => actions.unregisterSlot(id)
+  }, [actions, isEligible, id, priority, weight])
 
   useEffect(() => {
-    if (!ctx || !isEligible || alwaysInView) return
+    if (!actions || !isEligible || alwaysInView) return
     const el = ref.current
     if (!el) return
-    return ctx.observeElement(el, (visible) => {
+    return actions.observeElement(el, (visible) => {
       inViewRef.current = visible
-      ctx.updateSlotInView(id, visible)
+      actions.updateSlotInView(id, visible)
     })
-  }, [ctx, isEligible, id, ref, alwaysInView])
+  }, [actions, isEligible, id, ref, alwaysInView])
 
-  return Boolean(ctx && isEligible && ctx.activeIds.has(id))
+  return Boolean(state && isEligible && state.activeIds.has(id))
 }

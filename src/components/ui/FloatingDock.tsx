@@ -95,7 +95,7 @@ export function FloatingDock() {
       aria-label="Primary navigation"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <div className="pointer-events-auto rounded-full border border-white/25 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150">
+      <div className="pointer-events-auto rounded-full border border-white/28 bg-white/[0.08] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150">
         <AdaptiveGlassTabs<SectionId>
           aria-label="Sections"
           priority={100}

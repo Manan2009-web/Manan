@@ -1,3 +1,6 @@
+'use client'
+
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
 /**
@@ -16,7 +19,7 @@ export function MaskReveal({
 }
 
 /**
- * Lightweight CSS transform + opacity icon crossfade (zero JS runtime overhead).
+ * Apple-style icon crossfade with scale + blur (never a hard swap).
  */
 export function IconCrossfade({
   iconKey,
@@ -27,12 +30,20 @@ export function IconCrossfade({
   children: ReactNode
   className?: string
 }) {
+  const reduced = useReducedMotion()
+
   return (
-    <span
-      key={iconKey}
-      className={`transition-transform duration-150 ease-out ${className}`}
-    >
-      {children}
-    </span>
+    <AnimatePresence mode="wait" initial={false}>
+      <m.span
+        key={iconKey}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, filter: 'blur(4px)' }}
+        animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, filter: 'blur(4px)' }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className={className}
+      >
+        {children}
+      </m.span>
+    </AnimatePresence>
   )
 }

@@ -12,6 +12,7 @@ import {
   NewTwitterIcon,
   WhatsappIcon,
 } from '@hugeicons/core-free-icons'
+import { m } from 'framer-motion'
 import { useState } from 'react'
 import { AdaptiveGlassButton } from '@/components/ui/AdaptiveGlass'
 import { IconCrossfade, MaskReveal } from '@/components/ui/MotionPrimitives'
@@ -88,9 +89,10 @@ export function ContactSection() {
               </a>
             </AdaptiveGlassButton>
 
-            {/* Click-to-copy email with transform + opacity crossfade and pulse */}
-            <div
-              className={`transition-transform duration-200 ${copied ? 'scale-[1.03]' : 'scale-100'}`}
+            {/* Click-to-copy email with blur+scale crossfade and confirmation pulse */}
+            <m.div
+              animate={copied ? { scale: [1, 1.035, 1] } : { scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               <AdaptiveGlassButton
                 priority={60}
@@ -109,7 +111,7 @@ export function ContactSection() {
               >
                 {copied ? 'Copied!' : profileConfig.contact.email}
               </AdaptiveGlassButton>
-            </div>
+            </m.div>
 
             <AdaptiveGlassButton
               asChild

@@ -103,9 +103,7 @@ export function AdaptiveGlassButton({
   const look =
     material === 'tinted'
       ? 'border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
-      : size === 'lg' || size === 'xl'
-        ? 'border border-white/22 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_16px_rgba(0,0,0,0.28)] backdrop-blur-md hover:bg-white/15'
-        : 'border border-white/18 bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-white/[0.14]'
+      : 'border border-white/22 bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_16px_rgba(0,0,0,0.28)] backdrop-blur-md hover:bg-white/15'
   const baseClasses = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050506] disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0 ${BUTTON_SIZES[size]} ${look}`
 
   const inner = (label: ReactNode) => (
@@ -145,6 +143,7 @@ export function AdaptiveGlassButton({
 type AdaptiveGlassCardProps = GlassCardProps & {
   priority?: number
   enableWebGL?: boolean
+  alwaysInView?: boolean
 } & HTMLAttributes<HTMLDivElement>
 
 export function AdaptiveGlassCard({
@@ -157,11 +156,15 @@ export function AdaptiveGlassCard({
   style,
   priority = 60,
   enableWebGL = true,
+  alwaysInView = false,
   ...rest
 }: AdaptiveGlassCardProps) {
   const id = useId()
   const hostRef = useRef<HTMLDivElement>(null)
-  const webglActive = useGlassSlot(`card-${id}`, priority, hostRef, { weight: 1 })
+  const webglActive = useGlassSlot(`card-${id}`, priority, hostRef, {
+    weight: 1,
+    alwaysInView,
+  })
 
   if (enableWebGL && webglActive) {
     return (
@@ -186,7 +189,7 @@ export function AdaptiveGlassCard({
   const cssGlass =
     material === 'tinted'
       ? ''
-      : 'border border-white/22 bg-[#1a1a1d]/82 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_28px_rgba(0,0,0,0.28)]'
+      : 'border border-white/25 bg-[#242428]/58 text-white backdrop-blur-[4px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_36px_rgba(0,0,0,0.28)]'
 
   return (
     <div ref={hostRef} className="h-full">
@@ -291,7 +294,7 @@ export function AdaptiveGlassAccordion({
             <details
               key={item.id}
               open={item.id === defaultOpenId}
-              className="group rounded-[18px] border border-white/15 bg-[#121214]/88 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors open:border-white/25 open:bg-white/[0.06]"
+              className="group rounded-[18px] border border-white/18 bg-black/55 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors open:border-white/25 open:bg-white/[0.06]"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium text-white outline-none select-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:rounded-[18px] [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
