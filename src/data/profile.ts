@@ -2,22 +2,28 @@ export type TechKey =
   | 'react'
   | 'nextjs'
   | 'typescript'
+  | 'javascript'
   | 'tailwind'
   | 'nodejs'
   | 'express'
   | 'mongodb'
   | 'postgresql'
   | 'prisma'
+  | 'supabase'
+  | 'firebase'
   | 'python'
   | 'java'
   | 'flutter'
   | 'framermotion'
+  | 'socketio'
+  | 'vite'
   | 'figma'
+  | 'git'
   | 'github'
   | 'vercel'
-  | 'vite'
-  | 'supabase'
-  | 'socketio'
+  | 'render'
+  | 'postman'
+  | 'stripe'
 
 export interface TechItem {
   key: TechKey
@@ -36,9 +42,17 @@ export const profileConfig = {
   role: 'Founder, D&C Partners',
   educationBadge: 'Computer Engineering Student',
   location: 'Vadodara, India',
-  headlinePrefix: 'I design & build',
-  rotatingKeywords: ['Websites', 'Web Apps', 'Mobile Apps', 'Landing Pages'] as const,
-  headlineSuffix: 'for startups and businesses.',
+  headlinePrefix: 'I Build',
+  rotatingKeywords: [
+    'Web Apps',
+    'Websites',
+    'Mobile Apps',
+    'Landing Pages',
+    'Dashboards',
+    'Admin Panels',
+    'SaaS Products',
+  ] as const,
+  headlineSuffix: '',
   audienceLine:
     'Founder of D&C Partners, a freelance web and app studio. I lead frontend and product, from first idea to a live product.',
   credibilityLine: 'Built and launched DwarPal, a campus access platform with 8 user roles.',
@@ -84,18 +98,27 @@ export const profileConfig = {
     { key: 'react', name: 'React' },
     { key: 'nextjs', name: 'Next.js' },
     { key: 'typescript', name: 'TypeScript' },
+    { key: 'javascript', name: 'JavaScript' },
     { key: 'tailwind', name: 'Tailwind CSS' },
     { key: 'nodejs', name: 'Node.js' },
     { key: 'express', name: 'Express' },
     { key: 'mongodb', name: 'MongoDB' },
     { key: 'postgresql', name: 'PostgreSQL' },
     { key: 'prisma', name: 'Prisma' },
+    { key: 'supabase', name: 'Supabase' },
+    { key: 'firebase', name: 'Firebase' },
     { key: 'python', name: 'Python' },
     { key: 'java', name: 'Java' },
     { key: 'flutter', name: 'Flutter' },
     { key: 'framermotion', name: 'Framer Motion' },
+    { key: 'socketio', name: 'Socket.io' },
+    { key: 'vite', name: 'Vite' },
     { key: 'figma', name: 'Figma' },
+    { key: 'git', name: 'Git' },
     { key: 'github', name: 'GitHub' },
     { key: 'vercel', name: 'Vercel' },
+    { key: 'render', name: 'Render' },
+    { key: 'postman', name: 'Postman' },
+    { key: 'stripe', name: 'Stripe' },
   ] satisfies TechItem[],
 } as const

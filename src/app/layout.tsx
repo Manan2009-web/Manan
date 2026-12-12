@@ -15,12 +15,17 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: siteConfig.title,
+  title: 'Manan Dabgar',
   description: siteConfig.description,
   openGraph: {
-    title: siteConfig.title,
+    title: 'Manan Dabgar',
     description: siteConfig.description,
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Manan Dabgar',
+    description: siteConfig.description,
   },
 }
 

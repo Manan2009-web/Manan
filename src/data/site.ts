@@ -8,7 +8,7 @@ export interface NavItem {
 export const siteConfig = {
   brandMark: 'manan.',
   brandFull: 'Manan Dabgar',
-  title: 'Manan Dabgar — Websites, Web Apps & Mobile Products | D&C Partners',
+  title: 'Manan Dabgar',
   description:
     'Portfolio of Manan Dabgar, Founder of D&C Partners and Computer Engineering student in Vadodara, India. Designing and shipping focused websites, web apps, and mobile apps.',
   url: 'https://manandabgar.in', // [PLACEHOLDER] Update with your final Vercel or custom domain

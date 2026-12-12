@@ -77,7 +77,7 @@ export function HeroSection() {
               </motion.span>
             </AnimatePresence>
           </span>
-          <span> {profileConfig.headlineSuffix}</span>
+          {profileConfig.headlineSuffix ? <span> {profileConfig.headlineSuffix}</span> : null}
         </h1>
 
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
