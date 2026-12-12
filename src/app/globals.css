@@ -69,7 +69,7 @@ body {
 }
 
 .animate-tech-marquee {
-  animation: tech-marquee 34s linear infinite;
+  animation: tech-marquee 40s linear infinite;
   will-change: transform;
 }
 
@@ -77,23 +77,8 @@ body {
   animation-play-state: paused;
 }
 
-@keyframes tech-wave {
-  0%, 100% {
-    transform: translateY(-10px);
-  }
-  50% {
-    transform: translateY(10px);
-  }
-}
-
-.animate-tech-wave {
-  animation: tech-wave 3.2s ease-in-out infinite;
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-tech-marquee,
-  .animate-tech-wave {
+  .animate-tech-marquee {
     animation: none;
   }
 }
